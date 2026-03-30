@@ -19,11 +19,23 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       expect(() => gh.sendInvitation("repoName", "")).toThrow(new Error('Please specify username of the recipient to send an invitation'))
     });
-    it('should call fetch with accurate url and "PUT" method', async () => {
+    it('should call fetch method with accurate url address and options', async () => {
       const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
       const resp = await gh.sendInvitation('task-js-testing', 'bogolubow');
 
       expect(fetch).toHaveBeenCalledWith('https://api.github.com/repos/TetraMeister/task-js-testing/collaborators/bogolubow', expect.objectContaining({ method: 'PUT' }));
+      expect(resp.ok).toBe(true);
+    })
+  });
+  describe('.getUser()', () => {
+    it('should throw exception if parameter isn\'t set', () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      expect(() => gh.getUser()).toThrow(new Error('Please specify the username to fetch information'));
+    });
+    it('should call fetch method with accurate url address and options', async () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      const resp = await gh.getUser('TetraMeister');
+      expect(fetch).toHaveBeenCalledWith(`https://api.github.com/users/TetraMeister`, expect.objectContaining({ method: 'GET' }));
       expect(resp.ok).toBe(true);
     })
   })

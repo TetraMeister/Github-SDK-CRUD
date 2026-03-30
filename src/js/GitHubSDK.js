@@ -2,6 +2,7 @@ export default class GitHubSDK {
   constructor(name, secretToken) {
     this.secretToken = secretToken;
     this.name = name;
+    this.url = 'https://api.github.com/'
   };
 
   sendInvitation(repoName, userName) {
@@ -28,6 +29,30 @@ export default class GitHubSDK {
       }),
     });
 
-    return promise
+    return promise;
+  }
+
+  getUser(userName) {
+    if (!userName) {
+      throw new Error('Please specify the username to fetch information')
+    }
+
+    const path = `users/${userName}`;
+
+    return this._fetch('GET', path);
+  }
+
+  _fetch(method, path) {
+    const promise = fetch(this.url + path, {
+      method: String(method),
+      credentials: 'same-origin',
+      redirect: 'follow',
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        Authorization: `token ${this.secretToken}`,
+      }
+    });
+
+    return promise;
   }
 }
