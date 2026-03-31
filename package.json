@@ -40,7 +40,7 @@
   "jest": {
     "transformIgnorePatterns": [],
     "setupFiles": [
-      "./src/js/tests/setup.js"
+      "dotenv/config"
     ]
   }
 }
