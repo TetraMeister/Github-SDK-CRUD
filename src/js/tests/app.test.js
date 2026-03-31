@@ -39,6 +39,16 @@ describe('GitHubSDK', () => {
     })
   });
   describe('.getPublicReposList()', () => {
-
+    it('should throw exception when userName parameter is not specified', () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      expect(() => gh.getPublicReposList()).toThrow(new Error('userName parameter is not defined'));
+    });
+    it('should return status 200 with an array type as a response', async () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      const resp = await gh.getPublicReposList('TetraMeister');
+      expect(resp.status).toBe(200);
+      const data = await resp.json();
+      expect(Array.isArray(data)).toBe(true)
+    })
   })
 })

@@ -32,6 +32,16 @@ export default class GitHubSDK {
     return this._fetch('GET', path);
   }
 
+  getPublicReposList(userName) {
+    if (!userName) {
+      throw new Error('userName parameter is not defined')
+    }
+
+    const path = `users/${userName}/repos`;
+
+    return this._fetch('GET', path);
+  }
+
   _fetch(method, path, body = null) {
     const params = {
       method: String(method),
