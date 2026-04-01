@@ -1,6 +1,6 @@
 import GitHubSDK from "./GitHubSDK";
 
-function init() {
+async function init() {
   const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
 };
 

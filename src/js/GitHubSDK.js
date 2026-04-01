@@ -19,7 +19,7 @@ export default class GitHubSDK {
       permission: 'pull'
     });
 
-    return this._fetch('PUT', path, body)
+    return this._fetch(path, this._buildParams('PUT', body))
   }
 
   getUser(userName) {
@@ -29,7 +29,7 @@ export default class GitHubSDK {
 
     const path = `users/${userName}`;
 
-    return this._fetch('GET', path);
+    return this._fetch(path, this._buildParams('GET'));
   }
 
   getPublicReposList(userName) {
@@ -39,10 +39,24 @@ export default class GitHubSDK {
 
     const path = `users/${userName}/repos`;
 
-    return this._fetch('GET', path);
+    return this._fetch(path, this._buildParams('GET'));
   }
 
-  _fetch(method, path, body = null) {
+  async _fetch(path, params) {
+    const resp = await fetch(this.url + path, params);
+
+    if (!resp.ok) {
+      throw new Error(`HTTP Error: ${resp.status}`)
+    }
+
+    if (resp.status === 204) {
+      return null;
+    }
+
+    return resp.json();
+  }
+
+  _buildParams(method, body = null) {
     const params = {
       method: String(method),
       credentials: 'same-origin',
@@ -58,6 +72,6 @@ export default class GitHubSDK {
       params.body = body;
     }
 
-    return fetch(this.url + path, params);
+    return params;
   }
 }

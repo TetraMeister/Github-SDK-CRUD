@@ -1,14 +1,5 @@
 import GitHubSDK from "../GitHubSDK";
 
-// beforeEach(() => {
-//   global.fetch = jest.fn(() =>
-//     Promise.resolve({
-//       ok: true,
-//       status: 201,
-//     })
-//   );
-// });
-
 describe('GitHubSDK', () => {
   describe('.sendInvitation()', () => {
     it('should throw exception if repoName parameter is unset', () => {
@@ -19,18 +10,13 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       expect(() => gh.sendInvitation("repoName", "")).toThrow(new Error('Please specify username of the recipient to send an invitation'))
     });
-    it('should return true to status.ok', async () => {
+    it('should return null or an object on success', async () => {
       const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
-      const resp = await gh.sendInvitation('task-js-testing', 'bogolubow');
-      // expect(fetch).toHaveBeenCalledWith('https://api.github.com/repos/TetraMeister/task-js-testing/collaborators/bogolubow', expect.objectContaining({ method: 'PUT' }));
-      expect(resp.ok).toBe(true);
+      const data = await gh.sendInvitation('task-js-testing', 'bogolubow');
+      const isNull = data === null;
+      const isObject = data !== null && typeof data === 'object' && !Array.isArray(data);
+      expect(isNull || isObject).toBe(true)
     });
-    it('should return proper url of fetch in response', async () => {
-      const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
-      const resp = await gh.sendInvitation('task-js-testing', 'bogolubow');
-      // expect(fetch).toHaveBeenCalledWith('https://api.github.com/repos/TetraMeister/task-js-testing/collaborators/bogolubow', expect.objectContaining({ method: 'PUT' }));
-      expect(resp.url).toBe("https://api.github.com/repos/TetraMeister/task-js-testing/collaborators/bogolubow");
-    })
   });
   describe('.getUser()', () => {
     it('should throw exception if parameter isn\'t set', () => {
@@ -40,7 +26,6 @@ describe('GitHubSDK', () => {
     it('should return login property same as searched userName', async () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       const data = await gh.getUser('TetraMeister');
-      // expect(fetch).toHaveBeenCalledWith(`https://api.github.com/users/TetraMeister`, expect.objectContaining({ method: 'GET' }));
       expect(data.login).toBe('TetraMeister');
     });
   });
