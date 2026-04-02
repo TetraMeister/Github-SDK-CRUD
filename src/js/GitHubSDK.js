@@ -32,25 +32,93 @@ export default class GitHubSDK {
     return this._fetch(path, this._buildParams('GET'));
   }
 
-  getPublicReposList(userName) {
+  getUsersRepoList(userName) {
     if (!userName) {
       throw new Error('userName parameter is not defined')
     }
 
     const path = `users/${userName}/repos`;
 
-    return this._fetch(path, this._buildParams('GET'));
+    return this._fetch(path, this._buildParams('GET'), 100);
   }
 
-  async _fetch(path, params) {
-    const resp = await fetch(this.url + path, params);
+  getRepo(userName, repoName) {
+    if (!userName) {
+      throw new Error('Specify author\'s userName to get repository data');
+    };
 
-    if (!resp.ok) {
-      throw new Error(`HTTP Error: ${resp.status}`)
+    if (!repoName) {
+      throw new Error('Specify the repoName to get repository data');
+    };
+
+    return this._fetch(`repos/${userName}/${repoName}`, this._buildParams("GET"))
+  }
+
+  getLanguages(userName, repoName) {
+    if (!userName) {
+      throw new Error('Specify author\'s userName to get repository languages');
+    };
+
+    if (!repoName) {
+      throw new Error('Specify the repoName to get repository languages');
+    };
+
+    return this._fetch(`repos/${userName}/${repoName}/languages`, this._buildParams("GET"))
+  }
+
+  getRepoCommits(userName, repoName) {
+    if (!userName) {
+      throw new Error('Specify author\'s userName to get repository commits');
+    };
+
+    if (!repoName) {
+      throw new Error('Specify the repoName to get repository commits');
+    };
+
+    return this._fetch(`repos/${userName}/${repoName}/commits`, this._buildParams("GET"), 100)
+  }
+
+  async _fetch(path, params, perPage = null) {
+    let url = this.url + path
+
+    if (perPage) {
+      const result = [];
+      url += `?per_page=${perPage}`;
+
+      while (url) {
+        const resp = await fetch(url, params);
+
+        if (!resp.ok) {
+          throw new Error(`HTTP Error: ${resp.status}`)
+        }
+
+        const data = await resp.json();
+        result.push(...data)
+
+        const linkHeader = resp.headers.get('Link');
+        // const pagesRemaining = linkHeader && linkHeader.includes('rel="next"');
+
+        // if (pagesRemaining) {
+        //   url = linkHeader.match(/(?<=<)([\S]*)(?=>; rel="next")/i)[0]
+        // } else {
+        //   url = null
+        // }
+
+        const match = linkHeader?.match(/(?<=<)([\S]*)(?=>; rel="next")/i);
+        url = match ? match[0] : null;
+      }
+
+      return result
     }
+
+    const resp = await fetch(url, params);
 
     if (resp.status === 204) {
       return null;
+    }
+
+    if (!resp.ok) {
+      throw new Error(`HTTP Error: ${resp.status}`)
     }
 
     return resp.json();
