@@ -19,7 +19,7 @@ export default class GitHubSDK {
       permission: 'pull'
     });
 
-    return this._fetch(path, this._buildParams('PUT', body))
+    return this._fetch(path, this._buildParams('PUT', body), true)
   }
 
   getUser(userName) {
@@ -39,7 +39,7 @@ export default class GitHubSDK {
 
     const path = `users/${userName}/repos`;
 
-    return this._fetch(path, this._buildParams('GET'), 100);
+    return this._fetch(path, this._buildParams('GET'), false, 100);
   }
 
   getRepo(userName, repoName) {
@@ -75,10 +75,10 @@ export default class GitHubSDK {
       throw new Error('Specify the repoName to get repository commits');
     };
 
-    return this._fetch(`repos/${userName}/${repoName}/commits`, this._buildParams("GET"), 100)
+    return this._fetch(`repos/${userName}/${repoName}/commits`, this._buildParams("GET"), false, 100)
   }
 
-  async _fetch(path, params, perPage = null) {
+  async _fetch(path, params, withCode = false, perPage = null) {
     let url = this.url + path
 
     if (perPage) {
@@ -113,12 +113,22 @@ export default class GitHubSDK {
 
     const resp = await fetch(url, params);
 
-    if (resp.status === 204) {
-      return null;
-    }
-
     if (!resp.ok) {
       throw new Error(`HTTP Error: ${resp.status}`)
+    }
+
+    if (withCode) {
+      const result = {
+        code: resp.status
+      }
+
+      try {
+        result.data = await resp.json()
+      } catch (err) {
+        result.data = err.message
+      }
+
+      return result;
     }
 
     return resp.json();

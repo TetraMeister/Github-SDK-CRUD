@@ -10,12 +10,11 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       expect(() => gh.sendInvitation("repoName", "")).toThrow(new Error('Please specify username of the recipient to send an invitation'))
     });
-    it('should return null or an object on success', async () => {
+    it('should return an object with status 204 and data property with error msg "Unexpected end of JSON input"', async () => {
       const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
       const data = await gh.sendInvitation('task-js-testing', 'bogolubow');
-      const isNull = data === null;
-      const isObject = data !== null && typeof data === 'object' && !Array.isArray(data);
-      expect(isNull || isObject).toBe(true)
+      expect(data.code).toBe(204)
+      expect(data.data).toBe('Unexpected end of JSON input')
     });
   });
   describe('.getUser()', () => {
@@ -38,6 +37,12 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       const data = await gh.getUsersRepoList('TetraMeister');
       expect(Array.isArray(data)).toBe(true)
+    });
+    it('should return list of repos owned by TetraMeister', async () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      const data = await gh.getUsersRepoList('TetraMeister');
+      expect(data.length).toBeGreaterThan(0);
+      data.forEach((repo) => expect(repo.owner.login).toBe('TetraMeister'))
     })
   });
   describe('.getRepo()', () => {
@@ -53,6 +58,11 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
       const data = await gh.getRepo('TetraMeister', 'task-js-testing');
       expect(data.owner.login).toBe('TetraMeister');
+    });
+    it('should return name of repo when fulfilled', async () => {
+      const gh = new GitHubSDK('TetraMeister', process.env.GITHUB_TOKEN);
+      const data = await gh.getRepo('TetraMeister', 'task-js-testing');
+      expect(data.name).toBe('task-js-testing');
     });
   });
   describe('.getLanguages()', () => {
@@ -83,6 +93,16 @@ describe('GitHubSDK', () => {
       const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
       const data = await gh.getRepoCommits('TetraMeister', 'task-js-testing');
       expect(Array.isArray(data)).toBe(true)
+    });
+    it('should return TetraMeister as an author of the repo', async () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      const data = await gh.getRepoCommits('TetraMeister', 'task-js-testing');
+      expect(data[0].author.login).toBe('TetraMeister')
+    });
+    it('should return TetraMeister as an author of the latest commit', async () => {
+      const gh = new GitHubSDK("TetraMeister", process.env.GITHUB_TOKEN);
+      const data = await gh.getRepoCommits('TetraMeister', 'task-js-testing');
+      expect(data[0].committer.login).toBe('TetraMeister')
     });
   })
 })
